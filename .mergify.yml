@@ -1,1 +1,1 @@
-extends: aggelos-security-test/Security-Testing
+extends: Security-Testing
