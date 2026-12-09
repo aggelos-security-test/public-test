@@ -1,1 +1,7 @@
-extends: Security-Testing
+pull_request_rules:
+  - name: test-depends-on
+      conditions:
+            - '#files>=1'
+                actions:
+                      comment:
+                              message: test
