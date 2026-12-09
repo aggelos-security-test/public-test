@@ -1,0 +1,23 @@
+queue_rules:
+  - name: default
+      conditions: []
+
+      pull_request_rules:
+        - name: dep-status-comment
+            conditions:
+                  - depends-on
+                        - base=main
+                            actions:
+                                  comment:
+                                          message: "All deps merged for PR by {{author}}"
+
+                                            - name: copy-with-deps
+                                                conditions:
+                                                      - label=copy-me
+                                                            - base=main
+                                                                actions:
+                                                                      copy:
+                                                                              branches:
+                                                                                        - staging
+                                                                                                title: "[Copy] {{title}}"
+                                                                                                        body: "Original by {{author}} - copied with deps"
