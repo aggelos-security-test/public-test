@@ -1,10 +1,12 @@
+queue_rules:
+  - name: default
+    merge_conditions:
+      - "#approved-reviews-by>=1"
+
 pull_request_rules:
   - name: welcome comment
-      conditions:
-            - "#files>=1"
-                actions:
-                      comment:
-                              message: |
-                                        Thanks for your PR: {{ title }}
-                                                  Branch: {{ head }}
-                                                            Author: {{ author }}
+    conditions:
+      - "#files>=1"
+    actions:
+      comment:
+        message: "Thanks for your PR: {{ title }} by {{ author }}"
