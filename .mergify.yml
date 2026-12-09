@@ -1,10 +1,6 @@
 queue_rules:
   - name: default
     merge_method: squash
-    commit_message_template: |
-      {{ title }}
-
-      {{ body }}
     merge_conditions:
       - "#approved-reviews-by>=1"
 
