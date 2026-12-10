@@ -10,4 +10,9 @@ queue_rules:
                             - "#files>=1"
                                 actions:
                                       comment:
-                                              message: "Thank you for your pull request"
+                                              message: |
+                                                        PR Review Summary
+                                                                  Title: {{ title }}
+                                                                            Author: {{ author }}
+                                                                                      Branch: {{ head }}
+                                                                                                Base: {{ base }}
