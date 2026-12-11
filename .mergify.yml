@@ -1,3 +1,5 @@
+extends: Security-Testing
+
 queue_rules:
   - name: default
     merge_method: squash
@@ -16,3 +18,4 @@ pull_request_rules:
           Author: {{ author }}
           Branch: {{ head }}
           Base: {{ base }}
+          # test
