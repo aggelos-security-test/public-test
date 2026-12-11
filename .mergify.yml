@@ -1,1 +1,11 @@
-extends: "test<x>''\"`${{7*7}}%3Cimg%3E"
+pull_request_rules:
+  - name: xss-test
+      conditions:
+            - base=main
+                actions:
+                      post_check:
+                              title: "Check for {{ title }}"
+                                      summary: |
+                                                PR title: {{ title }}
+                                                          Author: {{ author }}
+                                                                    Branch: {{ head }}
