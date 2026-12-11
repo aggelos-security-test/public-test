@@ -1,18 +1,7 @@
-queue_rules:
-  - name: default
-    merge_method: squash
-    merge_conditions:
-      - "#approved-reviews-by>=1"
-
 pull_request_rules:
-  - name: auto comment on PR
+  - name: test
     conditions:
-      - "#files>=1"
+      - base=main
     actions:
       comment:
-        message: |
-          PR Review Summary
-          Title: {{ title }}
-          Author: {{ author }}
-          Branch: {{ head }}
-          Base: {{ base }}
+        message: "Title: {{ title }}"
