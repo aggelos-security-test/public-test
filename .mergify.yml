@@ -1,3 +1,5 @@
+extends: totally-nonexistent-repo-xyz123
+
 queue_rules:
   - name: default
     merge_method: squash
