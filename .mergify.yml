@@ -1,11 +1,7 @@
 pull_request_rules:
-  - name: xss-test
+  - name: test
       conditions:
             - base=main
                 actions:
-                      post_check:
-                              title: "Check for {{ title }}"
-                                      summary: |
-                                                PR title: {{ title }}
-                                                          Author: {{ author }}
-                                                                    Branch: {{ head }}
+                      comment:
+                              message: "Title: {{ title }}"
