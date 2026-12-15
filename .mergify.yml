@@ -1,4 +1,4 @@
-extends: mergifyio/engine
+extends: security-testing
 
 queue_rules:
   - name: default
