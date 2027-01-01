@@ -1,0 +1,1 @@
+SSTI template injection test file
