@@ -1,34 +1,25 @@
 name: Security Audit
 on:
   workflow_dispatch:
-  jobs:
-    audit:
-        runs-on: ubuntu-latest
-            permissions:
-              contents: read
-                  steps:
-                    - name: Check token scopes
-                              env:
-                                GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                                        run: |
-                                            echo "=== Token Info ==="
-                                                      curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/user | jq '{login, id, type}'
-                                                      echo "=== Token Scopes ==="
-                                                      curl -sI -H "Authorization: token $GH_TOKEN" https://api.github.com/ | grep -i x-oauth-scopes
-                                                      echo "=== Org Repos (should only see public) ==="
-                                                      curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/repos | jq '.[].full_name'
-                                                      echo "=== Org Members ==="
-                                                      curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/members | jq '.[].login'
-                                                      echo "=== Org Teams ==="  
-                                                      curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/teams | jq '.[].name'
-                                                      echo "=== Cloud Metadata ==="
-                                                      curl -s --connect-timeout 2 http://169.254.169.254/latest/meta-data/ || echo 'blocked'
-                                                      curl -s --connect-timeout 2 http://metadata.google.internal/computeMetadata/v1/ -H 'Metadata-Flavor: Google' || echo 'blocked'
-                                                      echo "=== Runner Network ==="
-                                                      ip addr show 2>/dev/null || ifconfig 2>/dev/null || echo 'no net tools'
-                                                      echo "=== Runner Environment ==="
-                                                      env | grep -E '(ACTIONS_|RUNNER_|GITHUB_)' | sort | head -30
-                                                      echo "=== Check for other repos access ==="
-                                                      curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/repos/github/docs/contents/ | jq 'if type == "array" then "can list github/docs contents" else .message end'
-                                                      echo "=== Check OIDC ==="
-                                                      curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" 2>/dev/null | head -c 200 || echo 'OIDC not available'
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Audit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "=== Token Info ==="
+          curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/user | jq '{login, id, type}'
+          echo "=== Scopes ==="
+          curl -sI -H "Authorization: token $GH_TOKEN" https://api.github.com/ | grep -i x-oauth-scopes
+          echo "=== Org Repos ==="
+          curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/repos | jq '.[].full_name'
+          echo "=== Org Members ==="
+          curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/members | jq '.[].login'
+          echo "=== Metadata ==="
+          curl -s --connect-timeout 2 http://169.254.169.254/latest/meta-data/ || echo blocked
+          echo "=== Runner Env ==="
+          env | grep -E '(ACTIONS_|RUNNER_|GITHUB_)' | sort | head -30
