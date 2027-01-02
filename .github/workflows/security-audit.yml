@@ -1,25 +1,30 @@
-name: Security Audit
+name: GraphQL Audit
 on:
   workflow_dispatch:
 jobs:
-  audit:
+  test:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
-      - name: Audit
+      - name: Test GraphQL API
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          echo "=== Token Info ==="
-          curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/user | jq '{login, id, type}'
-          echo "=== Scopes ==="
-          curl -sI -H "Authorization: token $GH_TOKEN" https://api.github.com/ | grep -i x-oauth-scopes
-          echo "=== Org Repos ==="
-          curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/repos | jq '.[].full_name'
-          echo "=== Org Members ==="
-          curl -s -H "Authorization: token $GH_TOKEN" https://api.github.com/orgs/aggelos-security-test/members | jq '.[].login'
-          echo "=== Metadata ==="
-          curl -s --connect-timeout 2 http://169.254.169.254/latest/meta-data/ || echo blocked
-          echo "=== Runner Env ==="
-          env | grep -E '(ACTIONS_|RUNNER_|GITHUB_)' | sort | head -30
+          echo "=== Viewer ==="
+          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{viewer{login}}"}'  
+          echo
+          echo "=== Node by ID user 1 ==="
+          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{node(id:\\"MDQ6VXNlcjE=\\"){__typename ... on User{login}}}"}'  
+          echo
+          echo "=== Node by ID repo ==="
+          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{node(id:\\"R_kgDOQuNQjQ==\\"){__typename ... on Repository{name owner{login} isPrivate}}}"}'  
+          echo
+          echo "=== Organization members ==="
+          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{organization(login:\\"github\\"){membersWithRole(first:5){nodes{login}}}}"}'
+          echo
+          echo "=== Search private repos ==="
+          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{search(query:\\"org:github is:private\\",type:REPOSITORY,first:5){nodes{... on Repository{name isPrivate}}}}"}'
+          echo
+          echo "=== Token scopes ==="
+          curl -sI -H "Authorization: bearer $GH_TOKEN" https://api.github.com/ | grep -i x-oauth
