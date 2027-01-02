@@ -1,0 +1,5 @@
+This file was created by venomsecond-cmyk to demonstrate the Depends-On confused deputy vulnerability.
+
+venomsecond-cmyk has ZERO access to the private repository Security-Testing (returns 404).
+Yet Mergify will resolve the Depends-On reference using its own installation token
+and publish the result in a world-readable check run.
